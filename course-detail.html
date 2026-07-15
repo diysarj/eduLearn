@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <script>
+            if (localStorage.getItem("theme") === "dark" || (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+                document.documentElement.classList.add("dark");
+            } else {
+                document.documentElement.classList.remove("dark");
+            }
+        </script>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Detail Mata Kuliah - eduLearn</title>
+        <!-- Google Fonts: IBM Plex Sans -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <!-- Tailwind CSS CDN -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brand: {
+                                DEFAULT: "#7132f5",
+                                dark: "#5741d8",
+                                deep: "#5b1ecf",
+                                subtle: "rgba(133,91,251,0.16)",
+                            },
+                            nearblack: "var(--text-primary)",
+                            coolgray: "var(--text-secondary)",
+                            silverblue: "var(--text-muted)",
+                            bordergray: "var(--border-color)",
+                            graybg: "var(--bg-secondary)",
+                            success: {
+                                DEFAULT: "#149e61",
+                                bg: "rgba(20,158,97,0.16)",
+                                dark: "#026b3f",
+                            },
+                            error: {
+                                DEFAULT: "#e53939",
+                                bg: "rgba(229,57,57,0.12)",
+                                dark: "#b01f1f",
+                            },
+                        },
+                        borderRadius: {
+                            button: "12px",
+                            card: "12px",
+                            badge: "6px",
+                            input: "10px",
+                        },
+                        boxShadow: {
+                            subtle: "rgba(0, 0, 0, 0.03) 0px 4px 24px",
+                            micro: "rgba(16, 24, 40, 0.04) 0px 1px 4px",
+                        },
+                        fontFamily: {
+                            sans: [
+                                "'IBM Plex Sans'",
+                                "Helvetica",
+                                "Arial",
+                                "sans-serif",
+                            ],
+                        },
+                    },
+                },
+            };
+        </script>
+        <!-- Custom Stylesheet -->
+        <link rel="stylesheet" href="css/style.css" />
+        <!-- Core Scripts & Components -->
+        <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+        <script src="js/data/courses.js" defer></script>
+        <script src="js/lib/storage.js" defer></script>
+        <script src="js/components/navbar.js" defer></script>
+        <!-- Page Logic -->
+        <script src="js/pages/course-detail.js" defer></script>
+    </head>
+    <body
+        class="bg-white min-h-screen text-nearblack font-sans flex flex-col justify-between"
+    >
+        <!-- Navigation Bar -->
+        <div id="navbar-container"></div>
+
+        <!-- Detail Content Container -->
+        <main class="flex-grow max-w-[1200px] w-full mx-auto px-6 py-8">
+            <!-- Back Button -->
+            <a
+                href="courses.html"
+                class="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:text-brand-dark transition-colors mb-6 group"
+            >
+                <svg
+                    class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                    ></path>
+                </svg>
+                Kembali ke Mata Kuliah
+            </a>
+
+            <!-- Detail Layout Grid -->
+            <div
+                class="opacity-0 grid grid-cols-1 lg:grid-cols-12 gap-8"
+                id="course-detail-layout"
+            >
+                <!-- Left Column: Syllabus & Description (8 cols) -->
+                <div class="lg:col-span-8 space-y-8">
+                    <!-- Course Meta Info Header -->
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span
+                                id="course-category-badge"
+                                class="bg-brand/10 text-brand text-xs font-semibold px-2.5 py-0.5 rounded-badge uppercase tracking-wider"
+                            >
+                                Kategori
+                            </span>
+                            <span
+                                id="course-semester"
+                                class="text-xs text-silverblue font-medium"
+                                >Semester</span
+                            >
+                        </div>
+                        <h1
+                            id="course-title"
+                            class="text-3xl md:text-4xl font-bold tracking-tight text-nearblack mb-4"
+                        >
+                            Nama Mata Kuliah
+                        </h1>
+                        <p
+                            id="course-description"
+                            class="text-sm text-coolgray leading-relaxed"
+                        >
+                            Deskripsi lengkap mata kuliah akan dimuat di sini.
+                        </p>
+                    </div>
+
+                    <!-- Syllabus Section -->
+                    <div>
+                        <h2 class="text-xl font-bold text-nearblack mb-4">
+                            Silabus & Modul Pembelajaran
+                        </h2>
+                        <div
+                            class="border border-bordergray rounded-card overflow-hidden divide-y divide-bordergray"
+                            id="syllabus-list"
+                        >
+                            <!-- Modules will be listed here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Enrollment Card & Lecturer Info (4 cols) -->
+                <div class="lg:col-span-4 space-y-6">
+                    <!-- Action Enrollment Card -->
+                    <div
+                        id="enrollment-card"
+                        class="bg-white border border-bordergray rounded-card p-6 shadow-subtle flex flex-col gap-4"
+                    >
+                        <!-- Dyn render depending on enrollment state -->
+                    </div>
+
+                    <!-- Lecturer Profile Card -->
+                    <div
+                        class="bg-graybg rounded-card p-6 border border-bordergray flex flex-col items-center text-center"
+                    >
+                        <span
+                            class="text-[11px] font-bold text-silverblue uppercase tracking-wider mb-4"
+                            >Dosen Pengampu</span
+                        >
+
+                        <!-- Lecturer Avatar Placeholder SVG -->
+                        <div
+                            class="w-20 h-20 rounded-full bg-brand/10 text-brand flex items-center justify-center border border-brand/20 mb-4 font-bold text-2xl"
+                            id="lecturer-avatar"
+                        >
+                            D
+                        </div>
+
+                        <h3
+                            id="lecturer-name"
+                            class="text-base font-bold text-nearblack mb-1"
+                        >
+                            Nama Dosen Pengampu
+                        </h3>
+                        <p class="text-xs text-coolgray">
+                            Dosen Tetap Fakultas Teknologi Informasi
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer
+            class="bg-white border-t border-bordergray py-6 text-center text-xs text-silverblue"
+        >
+            <div class="max-w-[1200px] mx-auto px-6">
+                &copy; 2026 eduLearn. UAS Pemrograman Web.
+            </div>
+        </footer>
+    </body>
+</html>

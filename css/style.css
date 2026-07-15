@@ -1,0 +1,146 @@
+/* css/style.css */
+
+/* Dark Mode Theme Variables System */
+:root {
+  --bg-primary: #f8f9fc;
+  --bg-secondary: rgba(148, 151, 169, 0.08);
+  --bg-card: #ffffff;
+  --text-primary: #101114;
+  --text-secondary: #686b82;
+  --text-muted: #9497a9;
+  --border-color: #dedee5;
+}
+
+html.dark {
+  --bg-primary: #0b0c10;
+  --bg-secondary: #131622;
+  --bg-card: #151824;
+  --text-primary: #eef0f6;
+  --text-secondary: #9ea3ba;
+  --text-muted: #7e839a;
+  --border-color: #222537;
+}
+
+body {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Background Color Override for elements with light classes */
+.dark .bg-white,
+html.dark .bg-white {
+  background-color: var(--bg-card) !important;
+}
+
+.dark .bg-graybg,
+html.dark .bg-graybg {
+  background-color: var(--bg-secondary) !important;
+}
+
+/* Border Color Override */
+.dark .border-bordergray,
+html.dark .border-bordergray,
+.dark .border,
+html.dark .border,
+.dark .divide-bordergray > *,
+html.dark .divide-bordergray > * {
+  border-color: var(--border-color) !important;
+}
+
+/* Inputs, Select, Textareas override in Dark Mode */
+.dark input,
+.dark select,
+.dark textarea,
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: var(--bg-primary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark input::placeholder,
+html.dark input::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* Custom scrollbar matching visual theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(104, 107, 130, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #7132f5;
+}
+
+/* Animations & Micro-interactions */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Pulse animation for active/urgent indicators */
+@keyframes urgentPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-urgent {
+  animation: urgentPulse 1.5s infinite;
+}
+
+/* Smooth transitions for interactive elements */
+.transition-custom {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Video Player Placeholder Custom styling */
+.video-placeholder {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #101114 0%, #1e2029 100%);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.video-placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at center, rgba(113, 50, 245, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Customized selection color */
+::selection {
+  background: rgba(113, 50, 245, 0.25);
+  color: var(--text-primary);
+}
+
+/* Checkbox and inputs focus enhancements */
+input[type="checkbox"]:checked {
+  background-color: #7132f5;
+  border-color: #7132f5;
+}

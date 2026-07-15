@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>
+    if (localStorage.getItem("theme") === "dark" || (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Evaluasi - eduLearn</title>
+  <!-- Google Fonts: IBM Plex Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#7132f5',
+              dark: '#5741d8',
+              deep: '#5b1ecf',
+              subtle: 'rgba(133,91,251,0.16)',
+            },
+            nearblack: 'var(--text-primary)',
+            coolgray: 'var(--text-secondary)',
+            silverblue: 'var(--text-muted)',
+            bordergray: 'var(--border-color)',
+            graybg: 'var(--bg-secondary)',
+            success: {
+              DEFAULT: '#149e61',
+              bg: 'rgba(20,158,97,0.16)',
+              dark: '#026b3f',
+            },
+            error: {
+              DEFAULT: '#e53939',
+              bg: 'rgba(229,57,57,0.12)',
+              dark: '#b01f1f',
+            }
+          },
+          borderRadius: {
+            'button': '12px',
+            'card': '12px',
+            'badge': '6px',
+            'input': '10px',
+          },
+          boxShadow: {
+            'subtle': 'rgba(0, 0, 0, 0.03) 0px 4px 24px',
+            'micro': 'rgba(16, 24, 40, 0.04) 0px 1px 4px',
+          },
+          fontFamily: {
+            sans: ["'IBM Plex Sans'", "Helvetica", "Arial", "sans-serif"],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Core Scripts & Components -->
+  <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+  <script src="js/data/courses.js" defer></script>
+  <script src="js/data/quizzes.js" defer></script>
+  <script src="js/lib/storage.js" defer></script>
+  <script src="js/components/navbar.js" defer></script>
+  <!-- Page Logic -->
+  <script src="js/pages/quiz.js" defer></script>
+</head>
+<body class="bg-white min-h-screen text-nearblack font-sans flex flex-col justify-between">
+
+  <!-- Navigation Bar -->
+  <div id="navbar-container"></div>
+
+  <!-- Main Quiz Container (Single Column Center) -->
+  <main class="flex-grow max-w-[720px] w-full mx-auto px-6 py-10">
+    
+    <!-- Return Link -->
+    <a href="#" id="return-classroom-link" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand-dark mb-6 group">
+      &larr; Kembali ke Ruang Belajar
+    </a>
+
+    <!-- Header Details -->
+    <div class="mb-8" id="quiz-header">
+      <div class="inline-flex items-center gap-1.5 bg-brand/10 border border-brand/20 px-3 py-0.5 rounded-badge text-brand text-[11px] font-semibold uppercase tracking-wider mb-2">
+        Kuis Evaluasi Modul
+      </div>
+      <h1 id="quiz-title" class="text-2xl font-bold text-nearblack mb-1">Mengevaluasi Modul...</h1>
+      <p id="quiz-subtitle" class="text-xs text-coolgray font-medium">Mata Kuliah: ...</p>
+    </div>
+
+    <!-- Live Score Panel (Hidden until submission) -->
+    <div id="score-panel" class="hidden bg-graybg rounded-card border border-bordergray p-6 mb-8 text-center animate-fade-in">
+      <h2 class="text-sm font-semibold uppercase text-coolgray tracking-wider mb-1">Hasil Evaluasi Kuis</h2>
+      <div class="text-5xl font-extrabold text-brand mb-2" id="score-percentage">0%</div>
+      <p class="text-xs text-nearblack font-medium mb-4" id="score-details">Anda menjawab 0 dari 0 soal dengan benar.</p>
+      
+      <!-- Feedback Message -->
+      <div id="quiz-feedback-text" class="text-xs text-coolgray max-w-[400px] mx-auto mb-4 leading-normal">
+        Evaluasi selesai. Nilai Anda telah tercatat pada portal transkrip akademik progres.
+      </div>
+    </div>
+
+    <!-- Quiz Content Form -->
+    <form id="quiz-form" class="space-y-6">
+      
+      <!-- Questions Container -->
+      <div id="questions-container" class="space-y-6">
+        <!-- Questions are injected here -->
+      </div>
+
+      <!-- Action Footer -->
+      <div class="pt-6 border-t border-bordergray flex gap-4">
+        <button type="submit" id="submit-quiz-btn" 
+          class="flex-1 bg-brand text-white text-sm font-semibold py-3 rounded-button hover:bg-brand-dark transition-custom shadow-micro">
+          Kirim Jawaban Kuis
+        </button>
+        <button type="button" id="retry-quiz-btn" class="hidden flex-1 border border-bordergray text-nearblack text-sm font-semibold py-3 rounded-button hover:bg-graybg transition-custom">
+          Ulangi Kuis
+        </button>
+      </div>
+
+    </form>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-bordergray py-6 text-center text-xs text-silverblue mt-12">
+    <div class="max-w-[1200px] mx-auto px-6">
+      &copy; 2026 eduLearn. UAS Pemrograman Web.
+    </div>
+  </footer>
+
+</body>
+</html>

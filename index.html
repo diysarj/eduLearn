@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <script>
+            if (
+                localStorage.getItem("theme") === "dark" ||
+                (!("theme" in localStorage) &&
+                    window.matchMedia("(prefers-color-scheme: dark)").matches)
+            ) {
+                document.documentElement.classList.add("dark");
+            } else {
+                document.documentElement.classList.remove("dark");
+            }
+        </script>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>eduLearn - Platform E-Learning Kampus</title>
+        <!-- Google Fonts: IBM Plex Sans -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <!-- Tailwind CSS CDN -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brand: {
+                                DEFAULT: "#7132f5",
+                                dark: "#5741d8",
+                                deep: "#5b1ecf",
+                                subtle: "rgba(133,91,251,0.16)",
+                            },
+                            nearblack: "var(--text-primary)",
+                            coolgray: "var(--text-secondary)",
+                            silverblue: "var(--text-muted)",
+                            bordergray: "var(--border-color)",
+                            graybg: "var(--bg-secondary)",
+                            success: {
+                                DEFAULT: "#149e61",
+                                bg: "rgba(20,158,97,0.16)",
+                                dark: "#026b3f",
+                            },
+                            error: {
+                                DEFAULT: "#e53939",
+                                bg: "rgba(229,57,57,0.12)",
+                                dark: "#b01f1f",
+                            },
+                        },
+                        borderRadius: {
+                            button: "12px",
+                            card: "12px",
+                            badge: "6px",
+                            input: "10px",
+                        },
+                        boxShadow: {
+                            subtle: "rgba(0, 0, 0, 0.03) 0px 4px 24px",
+                            micro: "rgba(16, 24, 40, 0.04) 0px 1px 4px",
+                        },
+                        fontFamily: {
+                            sans: [
+                                "'IBM Plex Sans'",
+                                "Helvetica",
+                                "Arial",
+                                "sans-serif",
+                            ],
+                        },
+                    },
+                },
+            };
+        </script>
+        <!-- Custom Stylesheet -->
+        <link rel="stylesheet" href="css/style.css" />
+        <!-- Core Scripts & Components -->
+        <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+        <script src="js/data/courses.js" defer></script>
+        <script src="js/lib/storage.js" defer></script>
+        <script src="js/components/navbar.js" defer></script>
+        <script src="js/components/course-card.js" defer></script>
+        <!-- Inline Page script for Featured Courses & Motion One -->
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                // Dynamic rendering of courses in landing page
+                const container = document.getElementById("featured-courses");
+                if (container && typeof courses !== "undefined") {
+                    // Take first 3 courses
+                    courses.slice(0, 3).forEach((course) => {
+                        CourseCard.render(course, container);
+                    });
+                }
+
+                // Dynamic CTA change based on login state
+                const ctaBtn = document.getElementById("hero-cta-btn");
+                if (ctaBtn && typeof Storage !== "undefined") {
+                    const user = Storage.getCurrentUser();
+                    if (user) {
+                        ctaBtn.innerText = "Buka Dashboard Mahasiswa";
+                        ctaBtn.href = "dashboard.html";
+                    }
+                }
+
+                // Motion One Page Animations
+                if (typeof Motion !== "undefined") {
+                    const { animate, inView, stagger } = Motion;
+
+                    // Hero Staggered Animation
+                    animate(
+                        "#hero-badge",
+                        { opacity: [0, 1], y: [16, 0] },
+                        { duration: 0.6, easing: "ease-out" },
+                    );
+                    animate(
+                        "#hero-title",
+                        { opacity: [0, 1], y: [24, 0] },
+                        { duration: 0.8, delay: 0.1, easing: "ease-out" },
+                    );
+                    animate(
+                        "#hero-desc",
+                        { opacity: [0, 1], y: [24, 0] },
+                        { duration: 0.8, delay: 0.2, easing: "ease-out" },
+                    );
+                    animate(
+                        "#hero-buttons",
+                        { opacity: [0, 1], y: [16, 0] },
+                        { duration: 0.6, delay: 0.35, easing: "ease-out" },
+                    );
+                    animate(
+                        "#hero-illustration",
+                        { opacity: [0, 1], x: [40, 0] },
+                        { duration: 0.9, delay: 0.2, easing: "ease-out" },
+                    );
+
+                    // Features Staggered Entry on viewport enter
+                    inView("#features-grid", () => {
+                        animate(
+                            ".feature-card",
+                            { opacity: [0, 1], y: [32, 0] },
+                            {
+                                duration: 0.6,
+                                delay: stagger(0.15),
+                                easing: "ease-out",
+                            },
+                        );
+                    });
+
+                    // Featured Courses Entry on viewport enter
+                    inView("#featured-courses", () => {
+                        animate(
+                            "#featured-courses > div",
+                            { opacity: [0, 1], y: [32, 0] },
+                            {
+                                duration: 0.6,
+                                delay: stagger(0.15),
+                                easing: "ease-out",
+                            },
+                        );
+                    });
+                }
+            });
+        </script>
+    </head>
+    <body
+        class="bg-white min-h-screen text-nearblack font-sans flex flex-col justify-between"
+    >
+        <!-- Navigation Bar -->
+        <div id="navbar-container"></div>
+
+        <!-- Hero Section -->
+        <section
+            class="max-w-[1200px] mx-auto px-6 py-16 md:py-24 grid grid-cols-1 md:grid-cols-12 gap-12 items-center"
+        >
+            <div class="md:col-span-7 flex flex-col items-start text-left">
+                <div
+                    id="hero-badge"
+                    class="opacity-0 inline-flex items-center gap-2 bg-brand/10 border border-brand/20 px-3.5 py-1 rounded-badge text-brand text-xs font-semibold uppercase tracking-wider mb-6"
+                >
+                    <span>Platform E-Learning Kampus</span>
+                </div>
+                <h1
+                    id="hero-title"
+                    class="opacity-0 text-4xl md:text-5xl font-bold tracking-tight text-nearblack leading-tight mb-6"
+                >
+                    Tingkatkan Efisiensi Belajar Mahasiswa dengan
+                    <span class="text-brand">eduLearn</span>
+                </h1>
+                <p
+                    id="hero-desc"
+                    class="opacity-0 text-lg text-coolgray mb-8 max-w-[560px]"
+                >
+                    Akses materi perkuliahan secara mandiri, selesaikan kuis
+                    evaluasi mingguan, dan hadapi ujian akhir semester dalam
+                    satu platform yang terintegrasi langsung dengan transkrip
+                    akademik Anda.
+                </p>
+                <div
+                    id="hero-buttons"
+                    class="opacity-0 flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
+                >
+                    <a
+                        id="hero-cta-btn"
+                        href="register.html"
+                        class="px-6 py-3.5 text-center text-base font-semibold bg-brand text-white rounded-button hover:bg-brand-dark transition-custom shadow-micro"
+                    >
+                        Mulai Belajar Sekarang
+                    </a>
+                    <a
+                        href="courses.html"
+                        class="px-6 py-3.5 text-center text-base font-semibold border border-bordergray text-nearblack rounded-button hover:bg-graybg transition-custom"
+                    >
+                        Lihat Mata Kuliah
+                    </a>
+                </div>
+            </div>
+
+            <div
+                id="hero-illustration"
+                class="opacity-0 md:col-span-5 hidden md:block"
+            >
+                <!-- Premium Illustration SVG -->
+                <svg
+                    class="w-full h-auto text-brand"
+                    viewBox="0 0 500 450"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <!-- Background decorative blob -->
+                    <circle
+                        cx="250"
+                        cy="225"
+                        r="180"
+                        fill="currentColor"
+                        fill-opacity="0.03"
+                    />
+                    <rect
+                        x="80"
+                        y="80"
+                        width="340"
+                        height="260"
+                        rx="16"
+                        fill="white"
+                        stroke="#dedee5"
+                        stroke-width="2"
+                        class="shadow-subtle"
+                    />
+                    <!-- Window title bar -->
+                    <rect
+                        x="80"
+                        y="80"
+                        width="340"
+                        height="40"
+                        rx="16"
+                        fill="rgba(148,151,169,0.08)"
+                    />
+                    <circle cx="105" cy="100" r="6" fill="#e53939" />
+                    <circle
+                        cx="125"
+                        cy="100"
+                        r="6"
+                        fill="#b01f1f"
+                        fill-opacity="0.2"
+                    />
+                    <circle cx="145" cy="100" r="6" fill="#149e61" />
+                    <!-- Dashboard wireframe lines -->
+                    <rect
+                        x="110"
+                        y="150"
+                        width="130"
+                        height="80"
+                        rx="8"
+                        fill="rgba(113,50,245,0.05)"
+                        stroke="#7132f5"
+                        stroke-width="1.5"
+                        stroke-dasharray="4 4"
+                    />
+                    <rect
+                        x="260"
+                        y="150"
+                        width="130"
+                        height="35"
+                        rx="8"
+                        fill="rgba(148,151,169,0.08)"
+                    />
+                    <rect
+                        x="260"
+                        y="195"
+                        width="130"
+                        height="35"
+                        rx="8"
+                        fill="rgba(148,151,169,0.08)"
+                    />
+                    <!-- Progress bar visualization -->
+                    <rect
+                        x="110"
+                        y="260"
+                        width="280"
+                        height="12"
+                        rx="6"
+                        fill="rgba(148,151,169,0.16)"
+                    />
+                    <rect
+                        x="110"
+                        y="260"
+                        width="200"
+                        height="12"
+                        rx="6"
+                        fill="#7132f5"
+                    />
+                    <!-- Graduation cap elements floating -->
+                    <g class="animate-bounce" style="animation-duration: 4s">
+                        <path
+                            d="M420 180L370 155L320 180L370 205L420 180Z"
+                            fill="#7132f5"
+                        />
+                        <path
+                            d="M340 190V210C340 215 353 220 370 220C387 220 400 215 400 210V190"
+                            stroke="#7132f5"
+                            stroke-width="2"
+                        />
+                        <path
+                            d="M410 180V220"
+                            stroke="#7132f5"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                        />
+                        <circle cx="410" cy="220" r="3" fill="#7132f5" />
+                    </g>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Value Propositions / Features -->
+        <section class="bg-graybg py-16">
+            <div class="max-w-[1200px] mx-auto px-6">
+                <div class="text-center max-w-[600px] mx-auto mb-16">
+                    <h2
+                        class="text-3xl font-bold tracking-tight text-nearblack mb-4"
+                    >
+                        Pengalaman Belajar Terstruktur
+                    </h2>
+                    <p class="text-sm text-coolgray">
+                        Setiap modul dirancang sesuai kurikulum akademik standar
+                        guna menunjang pemahaman mahasiswa secara optimal.
+                    </p>
+                </div>
+
+                <div
+                    id="features-grid"
+                    class="grid grid-cols-1 md:grid-cols-3 gap-8"
+                >
+                    <!-- Feature 1 -->
+                    <div
+                        class="feature-card opacity-0 bg-white border border-bordergray rounded-card p-6 shadow-micro flex flex-col items-start"
+                    >
+                        <div
+                            class="w-12 h-12 rounded-lg bg-brand/10 text-brand flex items-center justify-center mb-5 border border-brand/20"
+                        >
+                            <svg
+                                class="w-6 h-6"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                                ></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-nearblack mb-2">
+                            Materi Terstruktur
+                        </h3>
+                        <p class="text-sm text-coolgray">
+                            Materi dibagi ke dalam modul belajar teratur yang
+                            diampu oleh Dosen pengampu profesional dari
+                            universitas.
+                        </p>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div
+                        class="feature-card opacity-0 bg-white border border-bordergray rounded-card p-6 shadow-micro flex flex-col items-start"
+                    >
+                        <div
+                            class="w-12 h-12 rounded-lg bg-brand/10 text-brand flex items-center justify-center mb-5 border border-brand/20"
+                        >
+                            <svg
+                                class="w-6 h-6"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                                ></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-nearblack mb-2">
+                            Kuis & Ujian Mandiri
+                        </h3>
+                        <p class="text-sm text-coolgray">
+                            Uji kepahaman per modul lewat Kuis Interaktif dan
+                            persiapkan Ujian Akhir Semester dengan batasan waktu
+                            yang akurat.
+                        </p>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div
+                        class="feature-card opacity-0 bg-white border border-bordergray rounded-card p-6 shadow-micro flex flex-col items-start"
+                    >
+                        <div
+                            class="w-12 h-12 rounded-lg bg-brand/10 text-brand flex items-center justify-center mb-5 border border-brand/20"
+                        >
+                            <svg
+                                class="w-6 h-6"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2"
+                                ></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-nearblack mb-2">
+                            Pantau Nilai & Progres
+                        </h3>
+                        <p class="text-sm text-coolgray">
+                            Seluruh data pencapaian Anda disimpan secara
+                            langsung di dalam dashboard siswa untuk melihat
+                            rata-rata nilai IPK simulasi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Courses -->
+        <section class="max-w-[1200px] mx-auto px-6 py-16">
+            <div
+                class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-12 gap-4"
+            >
+                <div>
+                    <h2
+                        class="text-3xl font-bold tracking-tight text-nearblack mb-2"
+                    >
+                        Mata Kuliah Unggulan
+                    </h2>
+                    <p class="text-sm text-coolgray">
+                        Mulai belajar materi semester dasar hingga lanjutan
+                        tanpa biaya pendaftaran.
+                    </p>
+                </div>
+                <a
+                    href="courses.html"
+                    class="px-5 py-2.5 text-sm font-semibold border border-brand text-brand rounded-button hover:bg-brand hover:text-white transition-custom"
+                >
+                    Lihat Semua Kelas
+                </a>
+            </div>
+
+            <!-- Course Grid -->
+            <div
+                id="featured-courses"
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+                <!-- Course cards will be rendered dynamically here -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer
+            class="bg-white border-t border-bordergray py-12 text-coolgray text-sm"
+        >
+            <div
+                class="max-w-[1200px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8"
+            >
+                <div class="md:col-span-2">
+                    <a href="#" class="flex items-center gap-2 mb-4">
+                        <svg
+                            class="w-6 h-6 text-brand"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <path
+                                d="M12 2L2 7L12 12L22 7L12 2Z"
+                                fill="currentColor"
+                            />
+                            <path
+                                d="M2 17L12 22L22 17"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                            <path
+                                d="M2 12L12 17L22 12"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                        <span
+                            class="text-lg font-bold tracking-tight text-nearblack"
+                            >edu<span class="text-brand">Learn</span></span
+                        >
+                    </a>
+                    <p class="text-xs text-silverblue max-w-[280px]">
+                        eduLearn merupakan website e-learning yang dirancang
+                        khusus untuk memenuhi tugas Ujian Akhir Semester mata
+                        kuliah Perancangan Web.
+                    </p>
+                </div>
+                <div>
+                    <h4
+                        class="text-nearblack font-bold text-xs uppercase tracking-wider mb-4"
+                    >
+                        Navigasi Halaman
+                    </h4>
+                    <ul class="space-y-2 text-xs">
+                        <li>
+                            <a
+                                href="index.html"
+                                class="hover:text-brand transition-colors"
+                                >Beranda</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="courses.html"
+                                class="hover:text-brand transition-colors"
+                                >Katalog Mata Kuliah</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="login.html"
+                                class="hover:text-brand transition-colors"
+                                >Login Mahasiswa</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="register.html"
+                                class="hover:text-brand transition-colors"
+                                >Pendaftaran Akun</a
+                            >
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4
+                        class="text-nearblack font-bold text-xs uppercase tracking-wider mb-4"
+                    >
+                        Informasi Projek
+                    </h4>
+                    <ul class="space-y-2 text-xs">
+                        <li>Semester: Genap 2025/2026</li>
+                        <li>Topik: Platform E-Learning</li>
+                        <li>Desain: Kraken UI Style</li>
+                    </ul>
+                </div>
+            </div>
+            <div
+                class="max-w-[1200px] mx-auto px-6 mt-12 pt-6 border-t border-bordergray text-center text-xs text-silverblue"
+            >
+                &copy; 2026 eduLearn. UAS Perancangan Web.
+            </div>
+        </footer>
+    </body>
+</html>

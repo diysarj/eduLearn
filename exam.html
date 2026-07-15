@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>
+    if (localStorage.getItem("theme") === "dark" || (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ujian Akhir Semester - eduLearn</title>
+  <!-- Google Fonts: IBM Plex Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#7132f5',
+              dark: '#5741d8',
+              deep: '#5b1ecf',
+              subtle: 'rgba(133,91,251,0.16)',
+            },
+            nearblack: 'var(--text-primary)',
+            coolgray: 'var(--text-secondary)',
+            silverblue: 'var(--text-muted)',
+            bordergray: 'var(--border-color)',
+            graybg: 'var(--bg-secondary)',
+            success: {
+              DEFAULT: '#149e61',
+              bg: 'rgba(20,158,97,0.16)',
+              dark: '#026b3f',
+            },
+            error: {
+              DEFAULT: '#e53939',
+              bg: 'rgba(229,57,57,0.12)',
+              dark: '#b01f1f',
+            }
+          },
+          borderRadius: {
+            'button': '12px',
+            'card': '12px',
+            'badge': '6px',
+            'input': '10px',
+          },
+          boxShadow: {
+            'subtle': 'rgba(0, 0, 0, 0.03) 0px 4px 24px',
+            'micro': 'rgba(16, 24, 40, 0.04) 0px 1px 4px',
+          },
+          fontFamily: {
+            sans: ["'IBM Plex Sans'", "Helvetica", "Arial", "sans-serif"],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Core Scripts & Components -->
+  <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+  <script src="js/data/courses.js" defer></script>
+  <script src="js/data/quizzes.js" defer></script>
+  <script src="js/lib/storage.js" defer></script>
+  <script src="js/components/navbar.js" defer></script>
+  <!-- Page Logic -->
+  <script src="js/pages/exam.js" defer></script>
+</head>
+<body class="bg-white min-h-screen text-nearblack font-sans flex flex-col justify-between">
+
+  <!-- Navigation Bar (Optionally hide links during exam, but PRD says navbar displays menu; we will follow standard navbar rendering but disable links optionally, or keep it as is. Let's keep the navbar for consistency). -->
+  <div id="navbar-container"></div>
+
+  <!-- Main Exam Layout Container -->
+  <main class="flex-grow max-w-[760px] w-full mx-auto px-6 py-8">
+    
+    <!-- Exam Header & Timer Section -->
+    <div class="border border-bordergray rounded-card p-5 bg-white shadow-micro mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div>
+        <span class="bg-error/12 text-error-dark text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-badge mb-1.5 inline-block">
+          Ujian Resmi Kampus
+        </span>
+        <h1 id="exam-title" class="text-xl font-bold text-nearblack mb-1">UAS Pemrograman Web</h1>
+        <p id="exam-course-title" class="text-xs text-coolgray font-medium">Mata Kuliah: ...</p>
+      </div>
+
+      <!-- Countdown Timer Chip -->
+      <div id="exam-timer-chip" class="bg-brand/10 text-brand text-sm font-semibold rounded-full px-5 py-2.5 flex items-center gap-2 border border-brand/20 select-none">
+        <!-- Clock SVG -->
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span id="exam-timer">15:00</span>
+      </div>
+    </div>
+
+    <!-- Active Question Card -->
+    <div class="bg-white border border-bordergray rounded-card p-6 shadow-subtle mb-6" id="exam-question-card">
+      <!-- Active question content rendered here -->
+    </div>
+
+    <!-- Question Navigator Panel -->
+    <div class="bg-graybg border border-bordergray rounded-card p-5 mb-8">
+      <h3 class="text-xs font-bold text-[#484b5e] uppercase tracking-wider mb-4 text-center">Navigasi Nomor Soal</h3>
+      <div class="flex flex-wrap justify-center gap-2" id="exam-numbers-grid">
+        <!-- Numbers grid 1..10 injected here -->
+      </div>
+    </div>
+
+    <!-- Submission CTA -->
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-bordergray">
+      <p class="text-xs text-coolgray text-center sm:text-left leading-normal">
+        Pastikan semua jawaban telah terisi sebelum menekan tombol submit. Jawaban akan langsung dikunci.
+      </p>
+      <button id="submit-exam-btn" class="w-full sm:w-auto px-6 py-3 bg-brand hover:bg-brand-dark text-white text-sm font-semibold rounded-button shadow-micro transition-custom">
+        Kirim Jawaban Ujian (Selesai)
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-bordergray py-6 text-center text-xs text-silverblue mt-12">
+    <div class="max-w-[1200px] mx-auto px-6">
+      &copy; 2026 eduLearn. UAS Pemrograman Web.
+    </div>
+  </footer>
+
+</body>
+</html>

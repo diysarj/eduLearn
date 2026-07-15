@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>
+    if (localStorage.getItem("theme") === "dark" || (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar - eduLearn</title>
+  <!-- Google Fonts: IBM Plex Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#7132f5',
+              dark: '#5741d8',
+              deep: '#5b1ecf',
+              subtle: 'rgba(133,91,251,0.16)',
+            },
+            nearblack: 'var(--text-primary)',
+            coolgray: 'var(--text-secondary)',
+            silverblue: 'var(--text-muted)',
+            bordergray: 'var(--border-color)',
+            graybg: 'var(--bg-secondary)',
+            success: {
+              DEFAULT: '#149e61',
+              bg: 'rgba(20,158,97,0.16)',
+              dark: '#026b3f',
+            },
+            error: {
+              DEFAULT: '#e53939',
+              bg: 'rgba(229,57,57,0.12)',
+              dark: '#b01f1f',
+            }
+          },
+          borderRadius: {
+            'button': '12px',
+            'card': '12px',
+            'badge': '6px',
+            'input': '10px',
+          },
+          boxShadow: {
+            'subtle': 'rgba(0, 0, 0, 0.03) 0px 4px 24px',
+            'micro': 'rgba(16, 24, 40, 0.04) 0px 1px 4px',
+          },
+          fontFamily: {
+            sans: ["'IBM Plex Sans'", "Helvetica", "Arial", "sans-serif"],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Core Storage & Navbar components -->
+  <script src="js/lib/storage.js" defer></script>
+  <script src="js/components/navbar.js" defer></script>
+  <!-- Page Logic -->
+  <script src="js/pages/register.js" defer></script>
+</head>
+<body class="bg-white min-h-screen text-nearblack font-sans flex flex-col justify-between">
+
+  <!-- Navigation Bar -->
+  <div id="navbar-container"></div>
+
+  <!-- Main Content Area -->
+  <main class="flex-grow flex items-center justify-center py-12 px-6">
+    <div class="w-full max-w-[460px] bg-white border border-bordergray rounded-card p-8 shadow-subtle animate-fade-in">
+      
+      <!-- Page Title -->
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold tracking-tight text-nearblack mb-2">Daftar Akun Baru</h2>
+        <p class="text-sm text-coolgray">Bergabunglah dengan platform e-learning kampus eduLearn</p>
+      </div>
+
+      <!-- Alert Error -->
+      <div id="error-alert" class="hidden bg-error-bg border border-error/20 text-error-dark text-sm px-4 py-3 rounded-input mb-6" role="alert">
+        <span id="error-message">Pendaftaran gagal. Hubungi admin.</span>
+      </div>
+
+      <!-- Alert Success -->
+      <div id="success-alert" class="hidden bg-success-bg border border-success/20 text-success-dark text-sm px-4 py-3 rounded-input mb-6" role="alert">
+        <span>Registrasi berhasil! Anda akan dialihkan...</span>
+      </div>
+
+      <!-- Register Form -->
+      <form id="register-form" class="space-y-4">
+        <div>
+          <label for="fullName" class="block text-sm font-medium text-nearblack mb-1.5">Nama Lengkap</label>
+          <input type="text" id="fullName" required placeholder="Budi Santoso" 
+            class="w-full bg-white border border-bordergray rounded-input px-3.5 py-2.5 text-sm transition-custom focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/16">
+        </div>
+
+        <div>
+          <label for="email" class="block text-sm font-medium text-nearblack mb-1.5">Email Akademik</label>
+          <input type="email" id="email" required placeholder="budi@kampus.ac.id" 
+            class="w-full bg-white border border-bordergray rounded-input px-3.5 py-2.5 text-sm transition-custom focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/16">
+        </div>
+
+        <div>
+          <label for="password" class="block text-sm font-medium text-nearblack mb-1.5">Kata Sandi</label>
+          <input type="password" id="password" required placeholder="Min. 6 karakter" 
+            class="w-full bg-white border border-bordergray rounded-input px-3.5 py-2.5 text-sm transition-custom focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/16">
+        </div>
+
+        <div>
+          <label for="confirmPassword" class="block text-sm font-medium text-nearblack mb-1.5">Konfirmasi Kata Sandi</label>
+          <input type="password" id="confirmPassword" required placeholder="Ulangi kata sandi" 
+            class="w-full bg-white border border-bordergray rounded-input px-3.5 py-2.5 text-sm transition-custom focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/16">
+        </div>
+
+        <button type="submit" 
+          class="w-full bg-brand text-white text-base font-semibold py-3 rounded-button hover:bg-brand-dark transition-custom shadow-micro mt-2">
+          Daftar Sekarang
+        </button>
+      </form>
+
+      <!-- Bottom Navigation Link -->
+      <div class="text-center mt-6 pt-6 border-t border-bordergray">
+        <p class="text-sm text-coolgray">
+          Sudah memiliki akun? 
+          <a href="login.html" class="text-brand font-semibold hover:text-brand-dark transition-colors">Masuk</a>
+        </p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-bordergray py-6 text-center text-xs text-silverblue">
+    <div class="max-w-[1200px] mx-auto px-6">
+      &copy; 2026 eduLearn. UAS Pemrograman Web.
+    </div>
+  </footer>
+
+</body>
+</html>

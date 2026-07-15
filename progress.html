@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>
+    if (localStorage.getItem("theme") === "dark" || (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Progres & Nilai - eduLearn</title>
+  <!-- Google Fonts: IBM Plex Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#7132f5',
+              dark: '#5741d8',
+              deep: '#5b1ecf',
+              subtle: 'rgba(133,91,251,0.16)',
+            },
+            nearblack: 'var(--text-primary)',
+            coolgray: 'var(--text-secondary)',
+            silverblue: 'var(--text-muted)',
+            bordergray: 'var(--border-color)',
+            graybg: 'var(--bg-secondary)',
+            success: {
+              DEFAULT: '#149e61',
+              bg: 'rgba(20,158,97,0.16)',
+              dark: '#026b3f',
+            },
+            error: {
+              DEFAULT: '#e53939',
+              bg: 'rgba(229,57,57,0.12)',
+              dark: '#b01f1f',
+            }
+          },
+          borderRadius: {
+            'button': '12px',
+            'card': '12px',
+            'badge': '6px',
+            'input': '10px',
+          },
+          boxShadow: {
+            'subtle': 'rgba(0, 0, 0, 0.03) 0px 4px 24px',
+            'micro': 'rgba(16, 24, 40, 0.04) 0px 1px 4px',
+          },
+          fontFamily: {
+            sans: ["'IBM Plex Sans'", "Helvetica", "Arial", "sans-serif"],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Core Scripts & Components -->
+  <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+  <script src="js/data/courses.js" defer></script>
+  <script src="js/data/quizzes.js" defer></script>
+  <script src="js/lib/storage.js" defer></script>
+  <script src="js/components/navbar.js" defer></script>
+  <!-- Page Logic -->
+  <script src="js/pages/progress.js" defer></script>
+</head>
+<body class="bg-white min-h-screen text-nearblack font-sans flex flex-col justify-between">
+
+  <!-- Navigation Bar -->
+  <div id="navbar-container"></div>
+
+  <!-- Main Progress Report Area -->
+  <main class="flex-grow max-w-[1200px] w-full mx-auto px-6 py-8">
+    
+    <!-- Title Banner -->
+    <div id="progress-header" class="opacity-0 mb-8">
+      <h1 class="text-3xl font-bold tracking-tight text-nearblack mb-1.5">Riwayat Progres & Nilai</h1>
+      <p class="text-sm text-coolgray font-medium">Pantau pencapaian belajar Anda, riwayat skor kuis per modul, dan nilai Ujian Akhir Semester.</p>
+    </div>
+
+    <!-- Statistics Panel (Overview) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+      
+      <!-- Card 1: IPK Rata-rata -->
+      <div class="stat-card opacity-0 bg-graybg rounded-card p-5 flex items-center gap-4">
+        <div class="w-12 h-12 bg-brand/10 text-brand rounded-button flex items-center justify-center border border-brand/20">
+          <span class="text-base font-bold">IPK</span>
+        </div>
+        <div>
+          <p class="text-xs text-coolgray font-medium">Estimasi IPK Simulasi</p>
+          <p class="text-2xl font-bold text-nearblack" id="overall-gpa">0.00</p>
+        </div>
+      </div>
+
+      <!-- Card 2: Kuis Disubmit -->
+      <div class="stat-card opacity-0 bg-graybg rounded-card p-5 flex items-center gap-4">
+        <div class="w-12 h-12 bg-success/10 text-success-dark rounded-button flex items-center justify-center border border-success/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs text-coolgray font-medium">Kuis Selesai</p>
+          <p class="text-2xl font-bold text-nearblack" id="total-quizzes-completed">0</p>
+        </div>
+      </div>
+
+      <!-- Card 3: Ujian Selesai -->
+      <div class="stat-card opacity-0 bg-graybg rounded-card p-5 flex items-center gap-4">
+        <div class="w-12 h-12 bg-brand/10 text-brand rounded-button flex items-center justify-center border border-brand/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs text-coolgray font-medium">Ujian Akhir (UAS) Selesai</p>
+          <p class="text-2xl font-bold text-nearblack" id="total-exams-completed">0</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Course-by-Course Progress Analysis -->
+    <section class="mb-10">
+      <h2 class="text-xl font-bold text-nearblack mb-6">Detail Progres Per Mata Kuliah</h2>
+      <div id="course-progress-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Dyn list cards will be rendered here -->
+      </div>
+      
+      <!-- Empty State Notice -->
+      <div class="text-center py-12 px-6 border border-dashed border-bordergray rounded-card bg-white hidden" id="no-progress-notice">
+        <p class="text-xs text-coolgray">Belum ada progres perkuliahan. Daftarkan mata kuliah Anda untuk memantau kemajuan akademik.</p>
+      </div>
+    </section>
+
+    <!-- Consolidated Gradebook Table -->
+    <section class="bg-white border border-bordergray rounded-card shadow-micro overflow-hidden">
+      <div class="p-5 border-b border-bordergray">
+        <h2 class="text-base font-bold text-nearblack">Transkrip Nilai Akademik</h2>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-graybg text-[#484b5e] uppercase tracking-wider font-semibold border-b border-bordergray">
+              <th class="p-4">Tanggal</th>
+              <th class="p-4">Jenis Tugas</th>
+              <th class="p-4">Mata Kuliah</th>
+              <th class="p-4">Skor Mentah</th>
+              <th class="p-4">Persentase</th>
+              <th class="p-4">Indeks</th>
+            </tr>
+          </thead>
+          <tbody id="gradebook-tbody" class="divide-y divide-bordergray">
+            <!-- Consolidated grades rows go here -->
+            <tr id="empty-gradebook-row">
+              <td colspan="6" class="p-8 text-center text-coolgray">
+                Belum ada kuis atau ujian yang dikerjakan. Nilai Anda akan muncul di tabel ini setelah pengerjaan.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-bordergray py-6 text-center text-xs text-silverblue mt-12">
+    <div class="max-w-[1200px] mx-auto px-6">
+      &copy; 2026 eduLearn. UAS Pemrograman Web.
+    </div>
+  </footer>
+
+</body>
+</html>
